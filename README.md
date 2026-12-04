@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/Criogaid/shadowrocket-config/main/dist/shadowr
 
 ## HTTPS 解密
 
-Bilibili 脚本和应用 URL 规则需要在配置详情中开启 HTTPS 解密，并安装、信任 Shadowrocket 生成的 CA 证书。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。字节广告 URL 规则新增的主机为 `*.byteimg.com`、三类 `*.pangolin-sdk-toutiao...`、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主 SDK 域的本地拒绝规则不依赖 HTTPS 解密，只有 `get_ads` 的空 JSON 响应依赖解密。
+Bilibili 脚本和应用 URL 规则需要在配置详情中开启 HTTPS 解密，并安装、信任 Shadowrocket 生成的 CA 证书。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。字节广告 URL 规则包含 `*.byteimg.com`、穿山甲 `*.pangolin-sdk-toutiao...`、字节自有广告域（`ad`/`ads` 与 `ads3`/`ads5-normal...zijieapi.com`）、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主域、字节自有广告域和 `p*-ad-sign.byteimg.com` 均配有域名级拒绝规则，不依赖 HTTPS 解密，只有 `get_ads` 与 `/api/ad/` 的空 JSON 响应依赖解密。
 
 如果应用异常，先关闭该配置的 HTTPS 解密并重试；普通域名和 IP 路由仍可继续使用。不要为银行、账号、支付或未列入 `[MITM]` 的主机扩大解密范围。验证器要求 `h2 = true` 和精确的主机清单，拒绝额外、重复或扩大后的主机。
 
@@ -56,7 +56,7 @@ DNS 配置按本地 `references/Test.conf` 的职责拆分：主 DNS 使用 AliD
 - Bilibili：仓库内响应脚本移除开屏和推荐流中明确标记的广告。
 - Zhihu、Xiaohongshu：静态广告、推广或水印端点。
 - Douyin、Kuaishou、NetEase Music、QQ Music：静态广告端点。
-- ByteDance 广告网络（穿山甲/巨量）：可见的 `get_ads` 请求返回空 JSON，基础、`-b` 与编号 `1` 的主 SDK 域使用本地 `REJECT-200`，`settings`/`stats`、竞价及未知路径不再显式放行；广告素材返回空图，投放包与上报断开。这是字节应用共享的广告基建，未针对任何单个应用验证。
+- ByteDance 广告网络（穿山甲/巨量与自有广告通道）：可见的穿山甲 `get_ads` 与 `ad`/`ads`/`ads{3,5}-normal*.zijieapi.com` 下的 `/api/ad/` 请求返回空 JSON，对应穿山甲 SDK/DSP 后缀与自有广告域名随后使用本地 `REJECT-200` 兜底；`p*-ad-sign.byteimg.com` 及广告素材路径返回空图，投放包与上报断开。这是字节应用共享的广告基建。
 - Taobao、JD、Pinduoduo：开屏或广告服务端点。
 - Meituan、Dianping、Eleme：开屏或广告素材端点。
 - Amap、Baidu Maps、Didi：开屏或广告端点。

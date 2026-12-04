@@ -70,8 +70,46 @@ class ConfigRegressionTests(unittest.TestCase):
         apps = validate.data_lines((ROOT / "rewrites" / "apps.list").read_text(encoding="utf-8").splitlines())
         direct_patterns = [rule.split(",", 2)[1] for rule in apps if rule.startswith("URL-REGEX,") and rule.endswith(",DIRECT")]
         self.assertFalse(any(re.match(pattern, target) for pattern in direct_patterns))
-        for suffix in ("pangolin-sdk-toutiao-b.com", "pangolin-sdk-toutiao.com", "pangolin-sdk-toutiao1.com"):
+        for suffix in (
+            "pangolin-sdk-toutiao-b.com",
+            "pangolin-sdk-toutiao.com",
+            "pangolin-sdk-toutiao1.com",
+            "pangolin-sdk-toutiao2.com",
+            "pangolin-sdk-toutiao3.com",
+            "pangolin-sdk-toutiao4.com",
+            "pangolin-dsp-toutiao.com",
+            "pangolin-dsp-toutiao-b.com",
+            "pglstatp-toutiao-b.com",
+        ):
             rule = f"DOMAIN-SUFFIX,{suffix},REJECT-200"
+            self.assertIn(rule, apps)
+            self.assertLess(self.text.index(rule), self.text.index(validate.GENERATED_RULES["direct"]))
+
+    def test_bytedance_first_party_ad_hosts_return_empty_dict_before_domain_fallback(self) -> None:
+        apps = validate.data_lines((ROOT / "rewrites" / "apps.list").read_text(encoding="utf-8").splitlines())
+        dict_rules = [(idx, rule.split(",", 2)[1]) for idx, rule in enumerate(apps) if rule.startswith("URL-REGEX,") and rule.endswith(",REJECT-DICT")]
+        self.assertNotIn("*.zijieapi.com", validate.MITM_HOSTS)
+        samples = (
+            ("ad.zijieapi.com", "https://ad.zijieapi.com/api/ad/v1/banner/"),
+            ("ads.zijieapi.com", "https://ads.zijieapi.com/api/ad/v1/aggregate/"),
+            ("ads5-normal-hl.zijieapi.com", "https://ads5-normal-hl.zijieapi.com/api/ad/splash/novelapp/v14"),
+            ("ads3-normal-lq.zijieapi.com", "https://ads3-normal-lq.zijieapi.com/api/ad/v1/inspire/"),
+        )
+        for host, url in samples:
+            fallback = f"DOMAIN,{host},REJECT-200"
+            fallback_idx = apps.index(fallback)
+            matched_indices = [idx for idx, pattern in dict_rules if re.match(pattern, url)]
+            self.assertTrue(matched_indices, f"missing REJECT-DICT rule for {url}")
+            self.assertLess(min(matched_indices), fallback_idx)
+            self.assertLess(self.text.index(fallback), self.text.index(validate.GENERATED_RULES["direct"]))
+        for host in (
+            "p1-ad-sign.byteimg.com",
+            "p3-ad-sign.byteimg.com",
+            "p6-ad-sign.byteimg.com",
+            "p9-ad-sign.byteimg.com",
+            "p26-ad-sign.byteimg.com",
+        ):
+            rule = f"DOMAIN,{host},REJECT-IMG"
             self.assertIn(rule, apps)
             self.assertLess(self.text.index(rule), self.text.index(validate.GENERATED_RULES["direct"]))
 

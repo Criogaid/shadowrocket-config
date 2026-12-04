@@ -40,15 +40,40 @@ URL-REGEX,^https?://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/ad/queryInf
 URL-REGEX,^https?://ma-adx\.ctrip\.com/_ma\.gif,REJECT
 URL-REGEX,^https?://acs\.m\.taobao\.com/gw/mtop\.fliggy\.crm\.screen\.(allresource|predict),REJECT-DICT
 
-# ByteDance ad network (穿山甲/巨量) — 源自 fmz200/wool_scripts 番茄小说段。
-# 这是共享广告基建，不是某个应用的专属规则；对番茄小说等字节应用同样生效。
-# 顺序敏感：可见的 get_ads 先返回空 JSON；其余请求随后使用 REJECT-200。
-# 域名规则可在未解密时匹配，避免 settings/stats、竞价或 HTTP/3 被 DIRECT 放行。
-URL-REGEX,^https?://[^/]+\.pangolin-sdk-toutiao(-b|1)?\.com/api/ad/union/sdk/get_ads/?,REJECT-DICT
+# ByteDance ad network (Pangolin/Pangle and first-party ad delivery).
+# Order matters: decrypted ad-delivery endpoints return an empty JSON object first;
+# domain rules then apply REJECT-200 / REJECT-IMG so undecrypted traffic and HTTP/3
+# fail closed instead of falling through to DIRECT.
+URL-REGEX,^https?://[^/]+\.pangolin-sdk-toutiao(-b|1|2|3|4)?\.com/api/ad/union/sdk/get_ads/?,REJECT-DICT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT-200
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT-200
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT-200
-# 广告素材图片返回空图；投放包与上报断开连接。
+DOMAIN-SUFFIX,pangolin-sdk-toutiao2.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-sdk-toutiao3.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-sdk-toutiao4.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-dsp-toutiao.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-dsp-toutiao-b.com,REJECT-200
+DOMAIN-SUFFIX,pglstatp-toutiao-b.com,REJECT-200
+# First-party ByteDance ad delivery hosts (TTNet dispatches ad/ads.zijieapi.com
+# to ads{3,5}-normal{-hl,-lq,-lf}.zijieapi.com).
+URL-REGEX,^https?://(ad|ads)\.zijieapi\.com/api/ad/,REJECT-DICT
+URL-REGEX,^https?://ads(3|5)-normal(-hl|-lq|-lf)?\.zijieapi\.com/api/ad/,REJECT-DICT
+DOMAIN,ad.zijieapi.com,REJECT-200
+DOMAIN,ads.zijieapi.com,REJECT-200
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT-200
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT-200
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT-200
+DOMAIN,ads3-normal.zijieapi.com,REJECT-200
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT-200
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT-200
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT-200
+DOMAIN,ads5-normal.zijieapi.com,REJECT-200
+# Ad material hosts and paths return a blank image; delivery packages and reporting are dropped.
+DOMAIN,p1-ad-sign.byteimg.com,REJECT-IMG
+DOMAIN,p3-ad-sign.byteimg.com,REJECT-IMG
+DOMAIN,p6-ad-sign.byteimg.com,REJECT-IMG
+DOMAIN,p9-ad-sign.byteimg.com,REJECT-IMG
+DOMAIN,p26-ad-sign.byteimg.com,REJECT-IMG
 URL-REGEX,^https?://[^/]+\.pstatp\.com/(obj|img)/(ad|web\.business\.image)/,REJECT-IMG
 URL-REGEX,^https?://[^/]+\.pstatp\.com/obj/ad-pattern/renderer,REJECT-IMG
 URL-REGEX,^https?://[^/]+\.byteimg\.com/web\.business\.image,REJECT-IMG

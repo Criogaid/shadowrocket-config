@@ -68,8 +68,14 @@ HANDWRITTEN_SERVICE_SUFFIXES = {
 }
 MITM_HOSTS = (
     "*.amemv.com", "*.byteimg.com", "*.pangolin-sdk-toutiao-b.com",
-    "*.pangolin-sdk-toutiao.com", "*.pangolin-sdk-toutiao1.com", "*.pstatp.com",
-    "acs.m.taobao.com", "api.m.jd.com", "api.pinduoduo.com",
+    "*.pangolin-sdk-toutiao.com", "*.pangolin-sdk-toutiao1.com",
+    "*.pangolin-sdk-toutiao2.com", "*.pangolin-sdk-toutiao3.com",
+    "*.pangolin-sdk-toutiao4.com", "*.pstatp.com", "acs.m.taobao.com",
+    "ad.zijieapi.com", "ads.zijieapi.com", "ads3-normal-hl.zijieapi.com",
+    "ads3-normal-lf.zijieapi.com", "ads3-normal-lq.zijieapi.com",
+    "ads3-normal.zijieapi.com", "ads5-normal-hl.zijieapi.com",
+    "ads5-normal-lf.zijieapi.com", "ads5-normal-lq.zijieapi.com",
+    "ads5-normal.zijieapi.com", "api.m.jd.com", "api.pinduoduo.com",
     "api.yangkeduo.com", "api.zhihu.com", "app.bilibili.com", "az2-api.ksapisrv.com",
     "bdsp-x.jd.com", "ccsp-egmas.sf-express.com", "ci.xiaohongshu.com",
     "cn-acs.m.cainiao.com", "dsp-x.jd.com", "dsp.toutiao.com", "elemecdn.com",
