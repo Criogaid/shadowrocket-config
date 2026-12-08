@@ -5,7 +5,7 @@
       "id": "clash-rules",
       "repo": "Loyalsoldier/clash-rules",
       "branch": "release",
-      "commit": "af5dd6a1037e94cf4c2866061f7925d7801bcc5a"
+      "commit": "e40fa050b6f6759b9ab620cd9f1358700fb89d48"
     },
     {
       "id": "sing-geosite",
@@ -40,9 +40,9 @@
       "sourceId": "clash-rules",
       "sourcePath": "reject.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
-      "sourceSha256": "ebd86ec0f838f67a8cd57bab9ffe5eb4937ea5d9d4321e90d840f19b10cd27e3",
-      "outputSha256": "45c5cbbb2f044a1a8c4debecb82ede27f0aeff179e4f28fdbabff9784fb6beac",
-      "recordCount": 209513
+      "sourceSha256": "0aa4dd064f7d9750e463e36d75a4b6d518a8762029f67abe85b47e531a3e2af1",
+      "outputSha256": "3e7ee7499def4de6aa599508980ed9c6b075310df4467c0ea012a169ea655f65",
+      "recordCount": 210950
     },
     {
       "name": "direct",
@@ -51,7 +51,7 @@
       "sourcePath": "direct.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
       "sourceSha256": "868d4c5c3cf6f51e084aa079b4ecd45986c0a880162e1dc507dc370bb1b90820",
-      "outputSha256": "5913d54aa1cd3d637ee0f6b32c78051a5cd5ffeafca939dada0fe6ce819b5828",
+      "outputSha256": "f778c2028288213588adc48be4c6cc754cc5ff82cd95a1954be19b18ce672b4c",
       "recordCount": 109481
     },
     {
@@ -61,7 +61,7 @@
       "sourcePath": "proxy.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
       "sourceSha256": "75b4066e0269e00163d6ce1358cd0d6d205d643758b8fb899c60a90ee239e5ac",
-      "outputSha256": "261af06ad62692e4be0f3a5bc13edf05f26ea1d5a5318e5ea93d3f92b8c6996b",
+      "outputSha256": "afbd05d7ce630ac2c4a54261c14f0277dbc3d74db4ab77f24dadb8b65c61e828",
       "recordCount": 27305
     },
     {
@@ -71,7 +71,7 @@
       "sourcePath": "private.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
       "sourceSha256": "49972ad557345dd1abe94a62892f06cbc5b4cef12bf8d7ac5beca454b5de9088",
-      "outputSha256": "d8e3bea263688f7222daf1344091fa7580810db4d8f35ec5d460965f242364c0",
+      "outputSha256": "478ed36dbe4d18db9eed90d3b170ac71d37b2ef6a726789134e7fd72fef3c2ac",
       "recordCount": 132
     },
     {
