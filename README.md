@@ -14,9 +14,9 @@ https://raw.githubusercontent.com/Criogaid/shadowrocket-config/main/dist/shadowr
 
 ## HTTPS 解密
 
-Bilibili 脚本和应用 URL 规则需要在配置详情中开启 HTTPS 解密，并安装、信任 Shadowrocket 生成的 CA 证书。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。Google 区域域名重定向（`g.cn`、`www.g.cn`、`google.cn`、`www.google.cn`、`google.com.hk`、`www.google.com.hk`）也使用 `[URL Rewrite]` 与 HTTPS 解密（不解密 `www.google.com` 主域）。字节广告 URL 规则包含 `*.byteimg.com`、穿山甲 `*.pangolin-sdk-toutiao...`、字节自有广告域（`ad`/`ads` 与 `ads3`/`ads5-normal...zijieapi.com`）、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主域、字节自有广告域和 `p*-ad-sign.byteimg.com` 均配有域名级拒绝规则，不依赖 HTTPS 解密，只有 `get_ads` 与 `/api/ad/` 的空 JSON 响应依赖解密。
+配置中的 `[MITM]` 默认包含 `enable = true` 与 `h2 = true` 以启用 HTTPS 解密，使 Bilibili 脚本、应用 URL 规则与 Google 区域域名重定向开箱即用；导入前或首次使用时仍需在设备端生成、安装并完全信任 Shadowrocket 生成的 CA 证书，否则匹配主机的 HTTPS 请求会因证书不受信任而失败。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。Google 区域域名重定向（`g.cn`、`www.g.cn`、`google.cn`、`www.google.cn`、`google.com.hk`、`www.google.com.hk`）也使用 `[URL Rewrite]` 与 HTTPS 解密（不解密 `www.google.com` 主域）。字节广告 URL 规则包含 `*.byteimg.com`、穿山甲 `*.pangolin-sdk-toutiao...`、字节自有广告域（`ad`/`ads` 与 `ads3`/`ads5-normal...zijieapi.com`）、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主域、字节自有广告域和 `p*-ad-sign.byteimg.com` 均配有域名级拒绝规则，不依赖 HTTPS 解密，只有 `get_ads` 与 `/api/ad/` 的空 JSON 响应依赖解密。
 
-如果应用异常，先关闭该配置的 HTTPS 解密并重试；普通域名和 IP 路由仍可继续使用。不要为银行、账号、支付或未列入 `[MITM]` 的主机扩大解密范围。验证器要求 `h2 = true` 和精确的主机清单，拒绝额外、重复或扩大后的主机。
+如果应用异常，先关闭该配置的 HTTPS 解密并重试；普通域名和 IP 路由仍可继续使用。不要为银行、账号、支付或未列入 `[MITM]` 的主机扩大解密范围。验证器要求 `enable = true`、`h2 = true` 和精确的主机清单，拒绝额外、重复或扩大后的主机。
 
 ## 构建与验证
 

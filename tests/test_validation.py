@@ -128,6 +128,8 @@ class ConfigRegressionTests(unittest.TestCase):
         ):
             with self.subTest(replacement=replacement[-40:]):
                 self.assert_rejected(self.text.replace(host_line, replacement))
+        self.assert_rejected(self.text.replace("enable = true", "enable = false"))
+        self.assert_rejected(self.text.replace("enable = true\n", ""))
         self.assert_rejected(self.text.replace("h2 = true", "h2 = false"))
 
     def test_script_declaration_is_exactly_bound(self) -> None:

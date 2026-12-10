@@ -207,8 +207,8 @@ def validate_config(text: str) -> None:
         fail("URL Rewrite declarations differ from the approved inventory")
     if data_lines(parsed["Script"]) != [SCRIPT_LINE]:
         fail("Script declaration differs from the reviewed manifest binding")
-    if data_lines(parsed["MITM"]) != ["h2 = true", f"hostname = {','.join(MITM_HOSTS)}"]:
-        fail("MITM must use exact h2 and approved hostname inventory")
+    if data_lines(parsed["MITM"]) != ["enable = true", "h2 = true", f"hostname = {','.join(MITM_HOSTS)}"]:
+        fail("MITM must enable decryption, exact h2, and approved hostname inventory")
     validate_mitm_scope(apps, url_rewrites)
 
 
