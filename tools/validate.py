@@ -128,8 +128,8 @@ def data_lines(lines: list[str]) -> list[str]:
 
 
 def validate_custom(lines: list[str]) -> None:
-    domain_rule = re.compile(r"(DOMAIN(?:-SUFFIX)?),([^,]+),(DIRECT|PROXY|REJECT)")
-    cidr_rule = re.compile(r"(IP-CIDR6?),([^,]+),(DIRECT|PROXY|REJECT)(?:,no-resolve)?")
+    domain_rule = re.compile(r"(DOMAIN(?:-SUFFIX)?),([^,]+),(DIRECT|PROXY|REJECT(?:-DROP)?)")
+    cidr_rule = re.compile(r"(IP-CIDR6?),([^,]+),(DIRECT|PROXY|REJECT(?:-DROP)?)(?:,no-resolve)?")
     for line in lines:
         if match := domain_rule.fullmatch(line):
             if not DOMAIN_RE.fullmatch(match.group(2)):
@@ -156,9 +156,11 @@ def validate_config(text: str) -> None:
 
     general = data_lines(parsed["General"])
     required_settings = {
+        "skip-proxy = 127.0.0.1,localhost,*.local,*.lan,10.0.0.0/8,100.64.0.0/10,172.16.0.0/12,192.168.0.0/16,captive.apple.com,*.ccb.com,*.abchina.com.cn,*.psbc.com",
         "ipv6 = true", "prefer-ipv6 = false", "private-ip-answer = true",
         "stun-response-ip = 1.1.1.1", "stun-response-ipv6 = ::1", "block-quic = all-proxy",
         "udp-policy-not-supported-behaviour = REJECT",
+        "always-reject-url-rewrite = true",
         "hijack-dns = *:53",
         "allow-dns-all = false",
         "allow-dns-svcb = false",
@@ -192,7 +194,7 @@ def validate_config(text: str) -> None:
     if "v2ray-rules-dat" in text:
         fail("V2Ray domain lists cannot be used as Shadowrocket DOMAIN-SET input")
     for rule in rules:
-        match = re.fullmatch(r"DOMAIN(?:-SUFFIX)?,([^,]+),(?:DIRECT|PROXY|REJECT)", rule)
+        match = re.fullmatch(r"DOMAIN(?:-SUFFIX)?,([^,]+),(?:DIRECT|PROXY|REJECT(?:-DROP)?)", rule)
         if match and match.group(1) in HANDWRITTEN_SERVICE_SUFFIXES:
             fail(f"handwritten service fallback rule is forbidden: {rule}")
     for rule in rules:

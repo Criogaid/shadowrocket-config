@@ -2,7 +2,41 @@
 # These rules are inserted before all curated and remote rules.
 DOMAIN-SUFFIX,kripto.life,DIRECT
 DOMAIN-SUFFIX,g.cn,PROXY
-DOMAIN,locationhistory.googleapis.com,REJECT
-DOMAIN-SUFFIX,geolocation.googleapis.com,REJECT
+
+# Apple Intelligence and Siri relay exceptions (precede DIRECT apple/icloud rule-sets).
+DOMAIN,guzzoni.apple.com,PROXY
+DOMAIN,gspe1-ssl.ls.apple.com,PROXY
+DOMAIN-SUFFIX,smoot.apple.com,PROXY
+DOMAIN-SUFFIX,apple-relay.apple.com,PROXY
+DOMAIN-SUFFIX,apple-relay.cloudflare.com,PROXY
+DOMAIN-SUFFIX,apple-relay.fastly-edge.com,PROXY
+DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,PROXY
+DOMAIN,cp4.cloudflare.com,PROXY
+
+# Drop Google location reporting endpoints silently.
+DOMAIN,locationhistory.googleapis.com,REJECT-DROP
+DOMAIN-SUFFIX,geolocation.googleapis.com,REJECT-DROP
+
+# Drop domestic HTTPDNS endpoints so apps fall back to Shadowrocket DNS and domain rules.
+# Excludes WeChat dns.weixin.qq.com to avoid login/push stalls, and never overlaps 223.5.5.5 / 119.29.29.29 / 120.53.53.53.
+DOMAIN,httpdns-api.aliyuncs.com,REJECT-DROP
+DOMAIN,httpdns-sc.aliyuncs.com,REJECT-DROP
+DOMAIN,httpdns.alicdn.com,REJECT-DROP
+DOMAIN,httpdns.volcengineapi.com,REJECT-DROP
+DOMAIN,httpdns.baidu.com,REJECT-DROP
+DOMAIN,httpdns.baidubce.com,REJECT-DROP
+DOMAIN,httpsdns.baidu.com,REJECT-DROP
+DOMAIN,dns.jd.com,REJECT-DROP
+DOMAIN,dns.weibo.cn,REJECT-DROP
+DOMAIN,httpdns.meituan.com,REJECT-DROP
+DOMAIN,httpdns.music.163.com,REJECT-DROP
+DOMAIN,httpdns.n.netease.com,REJECT-DROP
+DOMAIN,httpdns.bilivideo.com,REJECT-DROP
+DOMAIN,kuaishou.httpdns.pro,REJECT-DROP
+IP-CIDR,203.107.1.0/24,REJECT-DROP,no-resolve
+IP-CIDR,119.29.29.98/31,REJECT-DROP,no-resolve
+IP-CIDR,182.254.116.117/32,REJECT-DROP,no-resolve
+IP-CIDR,182.254.118.119/32,REJECT-DROP,no-resolve
+
 DOMAIN,localhost,DIRECT
 IP-CIDR,127.0.0.0/8,DIRECT,no-resolve

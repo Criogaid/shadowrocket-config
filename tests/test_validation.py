@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import ipaddress
 import json
 import os
 import re
@@ -216,11 +217,72 @@ class ConfigRegressionTests(unittest.TestCase):
     def test_google_location_endpoints_are_rejected_before_proxy(self) -> None:
         proxy_index = self.text.index(validate.GENERATED_RULES["proxy"])
         for rule in (
-            "DOMAIN,locationhistory.googleapis.com,REJECT",
-            "DOMAIN-SUFFIX,geolocation.googleapis.com,REJECT",
+            "DOMAIN,locationhistory.googleapis.com,REJECT-DROP",
+            "DOMAIN-SUFFIX,geolocation.googleapis.com,REJECT-DROP",
         ):
             self.assertIn(rule, self.text)
             self.assertLess(self.text.index(rule), proxy_index)
+
+    def test_httpdns_rules_use_reject_drop_with_no_resolve_and_preserve_dns_resolvers(self) -> None:
+        direct_index = self.text.index(validate.GENERATED_RULES["direct"])
+        expected_rules = (
+            "DOMAIN,httpdns-api.aliyuncs.com,REJECT-DROP",
+            "DOMAIN,httpdns-sc.aliyuncs.com,REJECT-DROP",
+            "DOMAIN,httpdns.alicdn.com,REJECT-DROP",
+            "DOMAIN,httpdns.volcengineapi.com,REJECT-DROP",
+            "DOMAIN,httpdns.baidu.com,REJECT-DROP",
+            "DOMAIN,httpdns.baidubce.com,REJECT-DROP",
+            "DOMAIN,httpsdns.baidu.com,REJECT-DROP",
+            "DOMAIN,dns.jd.com,REJECT-DROP",
+            "DOMAIN,dns.weibo.cn,REJECT-DROP",
+            "DOMAIN,httpdns.meituan.com,REJECT-DROP",
+            "DOMAIN,httpdns.music.163.com,REJECT-DROP",
+            "DOMAIN,httpdns.n.netease.com,REJECT-DROP",
+            "DOMAIN,httpdns.bilivideo.com,REJECT-DROP",
+            "DOMAIN,kuaishou.httpdns.pro,REJECT-DROP",
+            "IP-CIDR,203.107.1.0/24,REJECT-DROP,no-resolve",
+            "IP-CIDR,119.29.29.98/31,REJECT-DROP,no-resolve",
+            "IP-CIDR,182.254.116.117/32,REJECT-DROP,no-resolve",
+            "IP-CIDR,182.254.118.119/32,REJECT-DROP,no-resolve",
+        )
+        for rule in expected_rules:
+            self.assertIn(rule, self.text)
+            self.assertLess(self.text.index(rule), direct_index)
+
+        custom_lines = validate.data_lines((ROOT / "rules" / "custom.list").read_text(encoding="utf-8").splitlines())
+        resolvers = [ipaddress.ip_address(addr) for addr in ("223.5.5.5", "119.29.29.29", "120.53.53.53")]
+        for line in custom_lines:
+            if line.startswith(("IP-CIDR,", "IP-CIDR6,")) and ",REJECT" in line:
+                network = ipaddress.ip_network(line.split(",")[1], strict=False)
+                for resolver in resolvers:
+                    self.assertNotIn(resolver, network)
+
+    def test_apple_intelligence_exceptions_precede_direct_apple_rules(self) -> None:
+        cutoff = min(
+            self.text.index(validate.GENERATED_RULES["apple"]),
+            self.text.index(validate.GENERATED_RULES["icloud"]),
+        )
+        for rule in (
+            "DOMAIN,guzzoni.apple.com,PROXY",
+            "DOMAIN,gspe1-ssl.ls.apple.com,PROXY",
+            "DOMAIN-SUFFIX,smoot.apple.com,PROXY",
+            "DOMAIN-SUFFIX,apple-relay.apple.com,PROXY",
+            "DOMAIN-SUFFIX,apple-relay.cloudflare.com,PROXY",
+            "DOMAIN-SUFFIX,apple-relay.fastly-edge.com,PROXY",
+            "DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,PROXY",
+            "DOMAIN,cp4.cloudflare.com,PROXY",
+        ):
+            self.assertIn(rule, self.text)
+            self.assertLess(self.text.index(rule), cutoff)
+
+    def test_skip_proxy_bank_hosts_and_always_reject_url_rewrite(self) -> None:
+        self.assertIn("ipv6 = true", self.text)
+        self.assertIn("prefer-ipv6 = false", self.text)
+        self.assertIn("always-reject-url-rewrite = true", self.text)
+        self.assert_rejected(self.text.replace("always-reject-url-rewrite = true", "always-reject-url-rewrite = false"))
+        self.assert_rejected(self.text.replace("always-reject-url-rewrite = true\n", ""))
+        self.assertIn(",*.ccb.com,*.abchina.com.cn,*.psbc.com", self.text)
+        self.assert_rejected(self.text.replace(",*.ccb.com", ""))
 
     def test_attribution_notice_must_match_the_manifest(self) -> None:
         notices = ROOT / "THIRD_PARTY_NOTICES.md"
