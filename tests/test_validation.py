@@ -285,20 +285,17 @@ class ConfigRegressionTests(unittest.TestCase):
         self.assert_rejected(self.text.replace(",*.ccb.com", ""))
 
     def test_no_resolving_ip_or_geoip_rules_prevent_unknown_domain_dns_leak(self) -> None:
-        self.assertNotIn("geoip/release/surge/cn.txt", self.text)
         self.assertNotIn("GEOIP,CN", self.text)
         private_geoip = "RULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/private.txt,DIRECT,no-resolve"
+        cn_geoip = "RULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/cn.txt,DIRECT,no-resolve"
         self.assertIn(private_geoip, self.text)
+        self.assertIn(cn_geoip, self.text)
+        self.assertLess(self.text.index(private_geoip), self.text.index(cn_geoip))
         for line in validate.data_lines(validate.sections(self.text)["Rule"]):
             if line.startswith(("IP-CIDR,", "IP-CIDR6,")):
                 self.assertTrue(line.endswith(",no-resolve"), f"IP rule must use no-resolve: {line}")
         self.assert_rejected(self.text.replace(private_geoip, private_geoip.removesuffix(",no-resolve")))
-        self.assert_rejected(
-            self.text.replace(
-                private_geoip,
-                private_geoip + "\nRULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/cn.txt,DIRECT",
-            )
-        )
+        self.assert_rejected(self.text.replace(cn_geoip, cn_geoip.removesuffix(",no-resolve")))
 
     def test_attribution_notice_must_match_the_manifest(self) -> None:
         notices = ROOT / "THIRD_PARTY_NOTICES.md"

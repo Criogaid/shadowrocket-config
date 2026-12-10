@@ -47,7 +47,7 @@ DNS 配置按本地 `references/Test.conf` 的职责拆分：主 DNS 使用 AliD
 
 两边都先解析为完整提交号，再从该提交下载字节。转换结果、两个来源提交、输入/输出 SHA-256、记录数，以及 sing-box 版本、官方资产名和 SHA-256 保存在 `rules/generated/metadata.json`；每次自动更新只保留可审查的生成数据差异。固定哈希可以检测转换工具下载被篡改，但对上游提交本身仍是明确的信任关系。
 
-规则顺序为：本地自定义、应用静态规则、生成的拒绝集、GitHub 代理 `RULE-SET`、Apple/iCloud/Microsoft 直连 `RULE-SET`、生成的私有/代理/直连通用域名集、Loyalsoldier GeoIP 私有 IP 直连（`no-resolve`）、`FINAL,PROXY`。不启用 CN GeoIP 规则，以避免未命中域名规则的未知域名在到达 `FINAL,PROXY` 前触发本地 DNS 解析。GitHub 位于 Microsoft 之前，因为 Microsoft 分类包含部分 GitHub/Azure 基础设施。服务分类以 SagerNet 的当前上游数据为权威输入，不声称手工补全，也不保证覆盖所有版本、地区或未来域名。
+规则顺序为：本地自定义、应用静态规则、生成的拒绝集、GitHub 代理 `RULE-SET`、Apple/iCloud/Microsoft 直连 `RULE-SET`、生成的私有/代理/直连通用域名集、Loyalsoldier GeoIP 私有/CN IP 直连（均启用 `no-resolve`，仅匹配纯 IP 请求，避免未命中域名规则的未知域名在到达 `FINAL,PROXY` 前触发本地 DNS 解析）、`FINAL,PROXY`。GitHub 位于 Microsoft 之前，因为 Microsoft 分类包含部分 GitHub/Azure 基础设施。服务分类以 SagerNet 的当前上游数据为权威输入，不声称手工补全，也不保证覆盖所有版本、地区或未来域名。
 
 ## 首版应用覆盖
 

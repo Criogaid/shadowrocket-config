@@ -75,7 +75,7 @@ def validate_generated_sources() -> None:
 
 
 def validate_geoip_sources() -> None:
-    for name in ("private",):
+    for name in ("private", "cn"):
         url = f"https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/{name}.txt"
         count = validate_geoip(name, fetch(url, MAX_ROUTE_BYTES))
         print(f"remote geoip {name}: ok ({count} CIDRs)")

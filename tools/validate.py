@@ -62,6 +62,7 @@ ROUTE_TAIL = [
     GENERATED_RULES["proxy"],
     GENERATED_RULES["direct"],
     "RULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/private.txt,DIRECT,no-resolve",
+    "RULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/cn.txt,DIRECT,no-resolve",
     "FINAL,PROXY",
 ]
 HANDWRITTEN_SERVICE_SUFFIXES = {
