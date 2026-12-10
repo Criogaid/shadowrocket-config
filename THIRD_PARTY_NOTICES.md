@@ -60,7 +60,6 @@ The sing-geosite generator source explicitly downloads the latest `v2fly/domain-
 The configuration references these generated release data files without redistributing them:
 
 - https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/private.txt
-- https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/cn.txt
 
 The generated GeoIP data is licensed under CC-BY-SA-4.0 and incorporates upstream data, including GeoLite2 data created by MaxMind and available from https://www.maxmind.com/. The upstream project documents additional selectable providers such as DB-IP and IPInfo; consult https://github.com/Loyalsoldier/geoip for the current generation inputs and attribution requirements.
 
