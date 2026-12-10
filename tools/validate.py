@@ -159,7 +159,9 @@ def validate_config(text: str) -> None:
         "ipv6 = true", "prefer-ipv6 = false", "private-ip-answer = true",
         "stun-response-ip = 1.1.1.1", "stun-response-ipv6 = ::1", "block-quic = all-proxy",
         "udp-policy-not-supported-behaviour = REJECT",
-        "hijack-dns = 8.8.8.8:53,8.8.4.4:53",
+        "hijack-dns = *:53",
+        "allow-dns-all = false",
+        "allow-dns-svcb = false",
         f"update-url = {OWN_RAW_PREFIX}dist/shadowrocket.conf",
     }
     if missing := sorted(required_settings - set(general)):

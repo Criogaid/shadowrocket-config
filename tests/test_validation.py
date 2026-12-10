@@ -199,10 +199,17 @@ class ConfigRegressionTests(unittest.TestCase):
         self.assert_rejected(self.text.replace(setting + "\n", ""))
 
     def test_hijack_dns_is_enforced(self) -> None:
-        setting = "hijack-dns = 8.8.8.8:53,8.8.4.4:53"
+        setting = "hijack-dns = *:53"
         self.assertIn(setting, self.text)
-        self.assert_rejected(self.text.replace(setting, "hijack-dns = 8.8.8.8:53"))
+        self.assert_rejected(self.text.replace(setting, "hijack-dns = 8.8.8.8:53,8.8.4.4:53"))
         self.assert_rejected(self.text.replace(setting + "\n", ""))
+
+    def test_non_address_dns_passthrough_is_disabled(self) -> None:
+        for key in ("allow-dns-all", "allow-dns-svcb"):
+            setting = f"{key} = false"
+            self.assertIn(setting, self.text)
+            self.assert_rejected(self.text.replace(setting, f"{key} = true"))
+            self.assert_rejected(self.text.replace(setting + "\n", ""))
 
     def test_google_location_endpoints_are_rejected_before_proxy(self) -> None:
         proxy_index = self.text.index(validate.GENERATED_RULES["proxy"])
