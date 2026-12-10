@@ -41,6 +41,12 @@ SCRIPT_LINE = (
     f"script-path=https://raw.githubusercontent.com/Criogaid/shadowrocket-config/{SCRIPT_RUNTIME_COMMIT}/{SCRIPT_PATH},"
     "script-update-interval=0"
 )
+URL_REWRITES = (
+    r"^https?://(www\.)?(g|google)\.cn/?$ https://www.google.com/ncr 302",
+    r"^https?://(www\.)?(g|google)\.cn/(.+)$ https://www.google.com/$3 302",
+    r"^https?://(www\.)?google\.com\.hk/?$ https://www.google.com/ncr 302",
+    r"^https?://(www\.)?google\.com\.hk/(.+)$ https://www.google.com/$2 302",
+)
 GENERATED_RULES = {
     name: f"{'RULE-SET' if name in GEOSITE_NAMES else 'DOMAIN-SET'},{OWN_RAW_PREFIX}rules/generated/{name}.list,"
     + ("REJECT" if name == "reject" else "PROXY" if name in ("proxy", "github") else "DIRECT")
@@ -79,10 +85,12 @@ MITM_HOSTS = (
     "api.yangkeduo.com", "api.zhihu.com", "app.bilibili.com", "az2-api.ksapisrv.com",
     "bdsp-x.jd.com", "ccsp-egmas.sf-express.com", "ci.xiaohongshu.com",
     "cn-acs.m.cainiao.com", "dsp-x.jd.com", "dsp.toutiao.com", "elemecdn.com",
-    "guide-acs.m.taobao.com", "gurd.snssdk.com", "hd.xiaojukeji.com",
-    "interface.music.163.com", "interface3.music.163.com", "ipv4.music.163.com",
-    "m5.amap.com", "ma-adx.ctrip.com", "mapi.dianping.com", "newclient.map.baidu.com",
-    "optimus-ads.amap.com", "wmapi.meituan.com", "www.xiaohongshu.com", "y.gtimg.cn",
+    "g.cn", "google.cn", "google.com.hk", "guide-acs.m.taobao.com", "gurd.snssdk.com",
+    "hd.xiaojukeji.com", "interface.music.163.com", "interface3.music.163.com",
+    "ipv4.music.163.com", "m5.amap.com", "ma-adx.ctrip.com", "mapi.dianping.com",
+    "newclient.map.baidu.com", "optimus-ads.amap.com", "wmapi.meituan.com",
+    "www.g.cn", "www.google.cn", "www.google.com.hk", "www.xiaohongshu.com",
+    "y.gtimg.cn",
 )
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 FORBIDDEN_SCRIPT_PATTERNS = {
@@ -140,7 +148,7 @@ def validate_custom(lines: list[str]) -> None:
 
 def validate_config(text: str) -> None:
     parsed = sections(text)
-    for required in ("General", "Host", "Rule", "Script", "MITM"):
+    for required in ("General", "Host", "Rule", "URL Rewrite", "Script", "MITM"):
         if len(re.findall(rf"(?m)^\[{re.escape(required)}]$", text)) != 1:
             fail(f"expected exactly one [{required}] section")
     if "Proxy" in parsed or "Proxy Group" in parsed:
@@ -150,6 +158,8 @@ def validate_config(text: str) -> None:
     required_settings = {
         "ipv6 = true", "prefer-ipv6 = false", "private-ip-answer = true",
         "stun-response-ip = 1.1.1.1", "stun-response-ipv6 = ::1", "block-quic = all-proxy",
+        "udp-policy-not-supported-behaviour = REJECT",
+        "hijack-dns = 8.8.8.8:53,8.8.4.4:53",
         f"update-url = {OWN_RAW_PREFIX}dist/shadowrocket.conf",
     }
     if missing := sorted(required_settings - set(general)):
@@ -190,11 +200,14 @@ def validate_config(text: str) -> None:
             if parsed_url.hostname != "raw.githubusercontent.com":
                 fail(f"unapproved remote route host: {url}")
 
+    url_rewrites = data_lines(parsed["URL Rewrite"])
+    if url_rewrites != list(URL_REWRITES):
+        fail("URL Rewrite declarations differ from the approved inventory")
     if data_lines(parsed["Script"]) != [SCRIPT_LINE]:
         fail("Script declaration differs from the reviewed manifest binding")
     if data_lines(parsed["MITM"]) != ["h2 = true", f"hostname = {','.join(MITM_HOSTS)}"]:
         fail("MITM must use exact h2 and approved hostname inventory")
-    validate_mitm_scope(apps)
+    validate_mitm_scope(apps, url_rewrites)
 
 
 HOST_PREFIX_RE = re.compile(r"\^https(?:\?)?://(.+?)(?:/|$)")
@@ -233,9 +246,10 @@ def _mitm_covers(mitm: str, host: str) -> bool:
     return host.removeprefix("*.").endswith(mitm[1:])
 
 
-def validate_mitm_scope(app_rules: list[str]) -> None:
+def validate_mitm_scope(app_rules: list[str], url_rewrites: list[str] | tuple[str, ...] = URL_REWRITES) -> None:
     """Tie every MITM host to a rule that needs it, and forbid redundant or broader entries."""
     patterns = [rule.split(",", 2)[1] for rule in app_rules if rule.startswith("URL-REGEX,")]
+    patterns.extend(rewrite.split()[0] for rewrite in url_rewrites)
     patterns.append(SCRIPT_LINE.split("pattern=", 1)[1].split(",", 1)[0])
     required = [host for pattern in patterns for host in _regex_hosts(pattern)]
     for host in required:

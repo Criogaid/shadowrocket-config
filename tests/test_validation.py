@@ -136,7 +136,8 @@ class ConfigRegressionTests(unittest.TestCase):
 
     def test_mitm_hosts_must_be_required_by_a_rule_and_minimal(self) -> None:
         apps = validate.data_lines((ROOT / "rewrites" / "apps.list").read_text(encoding="utf-8").splitlines())
-        validate.validate_mitm_scope(apps)
+        url_rewrites = validate.data_lines(validate.sections(self.text)["URL Rewrite"])
+        validate.validate_mitm_scope(apps, url_rewrites)
         for broken in (
             validate.MITM_HOSTS + ("unused.example.com",),
             validate.MITM_HOSTS + ("*.snssdk.com",),
@@ -144,7 +145,73 @@ class ConfigRegressionTests(unittest.TestCase):
         ):
             with self.subTest(hosts=broken[-1]), mock.patch.object(validate, "MITM_HOSTS", broken):
                 with self.assertRaises(ValueError):
-                    validate.validate_mitm_scope(apps)
+                    validate.validate_mitm_scope(apps, url_rewrites)
+
+    def test_google_regional_redirect_rules_and_minimal_mitm(self) -> None:
+        g_cn_rule = "DOMAIN-SUFFIX,g.cn,PROXY"
+        self.assertIn(g_cn_rule, self.text)
+        self.assertLess(self.text.index(g_cn_rule), self.text.index("RULE-SET,https://raw.githubusercontent.com/Loyalsoldier/geoip/release/surge/cn.txt,DIRECT"))
+
+        url_rewrites = validate.data_lines(validate.sections(self.text)["URL Rewrite"])
+        self.assertEqual(url_rewrites, list(validate.URL_REWRITES))
+
+        compiled = []
+        for entry in url_rewrites:
+            pattern, target, status = entry.split()
+            self.assertEqual(status, "302")
+            compiled.append((re.compile(pattern), re.sub(r"\$(\d+)", r"\\g<\1>", target)))
+
+        def rewrite(url: str) -> str:
+            for regex, replacement in compiled:
+                if regex.match(url):
+                    return regex.sub(replacement, url)
+            return url
+
+        for source, expected in (
+            ("http://g.cn", "https://www.google.com/ncr"),
+            ("https://www.g.cn/", "https://www.google.com/ncr"),
+            ("https://google.cn", "https://www.google.com/ncr"),
+            ("https://www.google.cn/", "https://www.google.com/ncr"),
+            ("https://google.com.hk", "https://www.google.com/ncr"),
+            ("https://www.google.com.hk/", "https://www.google.com/ncr"),
+            ("https://www.g.cn/search?q=test", "https://www.google.com/search?q=test"),
+            ("https://google.cn/search?q=test&hl=zh-CN", "https://www.google.com/search?q=test&hl=zh-CN"),
+            ("https://www.google.com.hk/search?q=test", "https://www.google.com/search?q=test"),
+            ("https://www.google.com.hk/?gws_rd=ssl", "https://www.google.com/?gws_rd=ssl"),
+            ("https://www.google.com/search?q=test", "https://www.google.com/search?q=test"),
+            ("https://www.google.cn.example.com/search?q=test", "https://www.google.cn.example.com/search?q=test"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(rewrite(source), expected)
+
+        for host in ("g.cn", "www.g.cn", "google.cn", "www.google.cn", "google.com.hk", "www.google.com.hk"):
+            self.assertIn(host, validate.MITM_HOSTS)
+        for forbidden in ("www.google.com", "*.g.cn", "*.google.cn", "*.google.com.hk"):
+            self.assertNotIn(forbidden, validate.MITM_HOSTS)
+
+        self.assert_rejected(self.text.replace(url_rewrites[0], ""))
+        self.assert_rejected(self.text.replace("google.cn,google.com.hk", "*.google.cn,google.com.hk"))
+
+    def test_udp_fallback_is_rejected(self) -> None:
+        setting = "udp-policy-not-supported-behaviour = REJECT"
+        self.assertIn(setting, self.text)
+        self.assert_rejected(self.text.replace(setting, "udp-policy-not-supported-behaviour = DIRECT"))
+        self.assert_rejected(self.text.replace(setting + "\n", ""))
+
+    def test_hijack_dns_is_enforced(self) -> None:
+        setting = "hijack-dns = 8.8.8.8:53,8.8.4.4:53"
+        self.assertIn(setting, self.text)
+        self.assert_rejected(self.text.replace(setting, "hijack-dns = 8.8.8.8:53"))
+        self.assert_rejected(self.text.replace(setting + "\n", ""))
+
+    def test_google_location_endpoints_are_rejected_before_proxy(self) -> None:
+        proxy_index = self.text.index(validate.GENERATED_RULES["proxy"])
+        for rule in (
+            "DOMAIN,locationhistory.googleapis.com,REJECT",
+            "DOMAIN-SUFFIX,geolocation.googleapis.com,REJECT",
+        ):
+            self.assertIn(rule, self.text)
+            self.assertLess(self.text.index(rule), proxy_index)
 
     def test_attribution_notice_must_match_the_manifest(self) -> None:
         notices = ROOT / "THIRD_PARTY_NOTICES.md"

@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/Criogaid/shadowrocket-config/main/dist/shadowr
 
 ## HTTPS 解密
 
-Bilibili 脚本和应用 URL 规则需要在配置详情中开启 HTTPS 解密，并安装、信任 Shadowrocket 生成的 CA 证书。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。字节广告 URL 规则包含 `*.byteimg.com`、穿山甲 `*.pangolin-sdk-toutiao...`、字节自有广告域（`ad`/`ads` 与 `ads3`/`ads5-normal...zijieapi.com`）、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主域、字节自有广告域和 `p*-ad-sign.byteimg.com` 均配有域名级拒绝规则，不依赖 HTTPS 解密，只有 `get_ads` 与 `/api/ad/` 的空 JSON 响应依赖解密。
+Bilibili 脚本和应用 URL 规则需要在配置详情中开启 HTTPS 解密，并安装、信任 Shadowrocket 生成的 CA 证书。解密会让 Shadowrocket 读取匹配主机的 HTTPS 内容，应只在理解风险的设备上启用。部分应用存在证书固定，开启后可能无法联网。Google 区域域名重定向（`g.cn`、`www.g.cn`、`google.cn`、`www.google.cn`、`google.com.hk`、`www.google.com.hk`）也使用 `[URL Rewrite]` 与 HTTPS 解密（不解密 `www.google.com` 主域）。字节广告 URL 规则包含 `*.byteimg.com`、穿山甲 `*.pangolin-sdk-toutiao...`、字节自有广告域（`ad`/`ads` 与 `ads3`/`ads5-normal...zijieapi.com`）、`*.pstatp.com` 与 `gurd.snssdk.com`；其中 `*.byteimg.com` 与 `*.pstatp.com` 是通用内容 CDN，会一并解密书籍封面、图片等非广告流量，带来额外延迟与耗电。穿山甲主域、字节自有广告域和 `p*-ad-sign.byteimg.com` 均配有域名级拒绝规则，不依赖 HTTPS 解密，只有 `get_ads` 与 `/api/ad/` 的空 JSON 响应依赖解密。
 
 如果应用异常，先关闭该配置的 HTTPS 解密并重试；普通域名和 IP 路由仍可继续使用。不要为银行、账号、支付或未列入 `[MITM]` 的主机扩大解密范围。验证器要求 `h2 = true` 和精确的主机清单，拒绝额外、重复或扩大后的主机。
 
@@ -36,7 +36,7 @@ node tests/test_scripts.mjs
 
 ## DNS 与路由
 
-DNS 配置按本地 `references/Test.conf` 的职责拆分：主 DNS 使用 AliDNS DoQ `quic://dns.alidns.com:853` 与 DoH3 `h3://dns.alidns.com/dns-query`，备用 DNS 使用 DNSPod DoH `https://doh.pub/dns-query` 与 DoT `tls://dot.pub:853`。未使用 `direct-dns-server`，也未启用 `use-local-host-item-for-proxy`；Shadowrocket 对命中 `PROXY` 的域名默认交给远端代理服务器解析，海外域名不依赖 `fallback-dns-server` 选择海外 DoH。若要求指定某个海外 DoH，Shadowrocket 现有配置没有经实机验证的规则集级 DNS 选择机制，只能让全部查询经过该 DoH 或逐域名维护 `[Host] server:`，本项目不采用这两种方案。`[Host]` 仅固定三个国内加密 DNS 端点并保留域名以维持 TLS SNI。`proxy-dns-server` 使用国内普通 DNS 解决代理节点域名。配置启用 IPv6 但不优先 IPv6，保留私有地址回答，并为 STUN 返回 `1.1.1.1` 与 `::1`。`block-quic = all-proxy` 只禁用代理流量的 QUIC，不影响国内直连 DoQ/DoH3。
+DNS 配置按本地 `references/Test.conf` 的职责拆分：主 DNS 使用 AliDNS DoQ `quic://dns.alidns.com:853` 与 DoH3 `h3://dns.alidns.com/dns-query`，备用 DNS 使用 DNSPod DoH `https://doh.pub/dns-query` 与 DoT `tls://dot.pub:853`。未使用 `direct-dns-server`，也未启用 `use-local-host-item-for-proxy`；Shadowrocket 对命中 `PROXY` 的域名默认交给远端代理服务器解析，海外域名不依赖 `fallback-dns-server` 选择海外 DoH。若要求指定某个海外 DoH，Shadowrocket 现有配置没有经实机验证的规则集级 DNS 选择机制，只能让全部查询经过该 DoH 或逐域名维护 `[Host] server:`，本项目不采用这两种方案。`[Host]` 仅固定三个国内加密 DNS 端点并保留域名以维持 TLS SNI。`proxy-dns-server` 使用国内普通 DNS 解决代理节点域名。配置启用 IPv6 但不优先 IPv6，保留私有地址回答，并为 STUN 返回 `1.1.1.1` 与 `::1`；`hijack-dns = 8.8.8.8:53,8.8.4.4:53` 劫持硬编码明文 DNS 查询，`udp-policy-not-supported-behaviour = REJECT` 防止不支持 UDP 的节点将 UDP 流量回退到 `DIRECT`。`block-quic = all-proxy` 只禁用代理流量的 QUIC，不影响国内直连 DoQ/DoH3。
 
 代理节点使用的 `kripto.life` 后缀在 `rules/custom.list` 中先匹配 `DIRECT`，优先级高于所有生成的海外规则，从而使用国内 DNS 解析并避免节点连接递归命中 `PROXY`。
 
