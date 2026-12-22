@@ -5,7 +5,7 @@
       "id": "clash-rules",
       "repo": "Loyalsoldier/clash-rules",
       "branch": "release",
-      "commit": "b29f9d899d56cb7f1bc5b5009960873cca5cca8c"
+      "commit": "66029e93df0fa46a71ade5be2cf15bb96bcda7a8"
     },
     {
       "id": "sing-geosite",
@@ -40,9 +40,9 @@
       "sourceId": "clash-rules",
       "sourcePath": "reject.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
-      "sourceSha256": "095ef84dcd285b61630b9ab25351dd70777adfe02d603e3fa5bdf2102c95c5dc",
-      "outputSha256": "b32378731a3db776f8d5b4601f7936ffccc09dcf0e4cb37042e412e66dda61f7",
-      "recordCount": 217168
+      "sourceSha256": "f5f57dfa0011d44a54aaa4a71faeb66e44d1b0f39d99599153c5aad4f1f28495",
+      "outputSha256": "038312ebb87075aad846986ff4df1e7a69aac459e88044b3c78b5c7398222181",
+      "recordCount": 217549
     },
     {
       "name": "direct",
@@ -51,7 +51,7 @@
       "sourcePath": "direct.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
       "sourceSha256": "974c1821dc2bb4dbed212e0710f011fa3e527550ef69f5987519e3948717a8f4",
-      "outputSha256": "a8a2e9ba7f4baafafe0a74e058c96d2c3e1ca9a20529044a3e50c2cd7c65fd13",
+      "outputSha256": "2e5d6b3620336aace6a0d2c60604f6ca81c7b6a4f600fbb2e09357914a2308b1",
       "recordCount": 108202
     },
     {
@@ -60,9 +60,9 @@
       "sourceId": "clash-rules",
       "sourcePath": "proxy.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
-      "sourceSha256": "d9e7c069b7030537f6848c40f889507109b31e2bbbc2e4015f17225060e17660",
-      "outputSha256": "8d1e6a98db74b328ae5420666f22603a3faef085cd1a2d33c8984789fedef558",
-      "recordCount": 26901
+      "sourceSha256": "002e0c02d35a11bf14ea8048c26ef5e9374e3852ce05cfd5a380dd1bdf9b7859",
+      "outputSha256": "2fa706a0c8706f734fd0423d66ad1e48ebbfa901209b7e2477261084626ab031",
+      "recordCount": 26902
     },
     {
       "name": "private",
@@ -71,7 +71,7 @@
       "sourcePath": "private.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
       "sourceSha256": "f20b46983ebd1e1db63a4ee8296cfda07dcfb1cedb63517396c385c960fff7ac",
-      "outputSha256": "5782152d6bdfdb92cee7d4793f279d0a061f99b009f5a686044cd36b723853c8",
+      "outputSha256": "896a5d4668c0f94c99c78fabd9785340e1389f210da9e07b38a417dae756d5e2",
       "recordCount": 132
     },
     {
