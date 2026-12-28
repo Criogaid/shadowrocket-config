@@ -5,13 +5,13 @@
       "id": "clash-rules",
       "repo": "Loyalsoldier/clash-rules",
       "branch": "release",
-      "commit": "c51f513e1bd740d35d3d14bb569e04a774bbc614"
+      "commit": "903ae8cf14b2884b749b36fa36cf03af3b9cb437"
     },
     {
       "id": "sing-geosite",
       "repo": "SagerNet/sing-geosite",
       "branch": "rule-set",
-      "commit": "edab2bcbf3b0b2ae6ec40c33a38efbdb4716f2c0"
+      "commit": "f6bc1e84dede3f9fad94c25d1de3e841715696c6"
     }
   ],
   "tool": {
@@ -40,9 +40,9 @@
       "sourceId": "clash-rules",
       "sourcePath": "reject.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt",
-      "sourceSha256": "7743d2a15465bf58c90d78ceebbcdf11a26ac7b4b519ba143ef333b091a36b7c",
-      "outputSha256": "ab1240deb5622e79ce46255d106c6e54f85a4aca578dc2e4bc49a06ac6d73c06",
-      "recordCount": 218275
+      "sourceSha256": "5fa70ed790f1b772822f981fdc393a14a86881d1ba5c7ac43f59e10901c08bf9",
+      "outputSha256": "f0d5d9a8591da5b69c7f53ee0c63d26eb12f0a987787c07834b37ff3ddf02505",
+      "recordCount": 218685
     },
     {
       "name": "direct",
@@ -51,7 +51,7 @@
       "sourcePath": "direct.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt",
       "sourceSha256": "d35d24df5312bd7390976f4e63098ac1579366f722eb914cff41d33b85964829",
-      "outputSha256": "a299a3c7c9678553b9c4566f5969914e5781a6e9a8d6c27b59fbcbabeec89629",
+      "outputSha256": "849fff49a0f67e156bb5684691903666a126aca617b82d699e171e875b3aa438",
       "recordCount": 108094
     },
     {
@@ -61,7 +61,7 @@
       "sourcePath": "proxy.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt",
       "sourceSha256": "c62c91fff9614eee1a326edc4d5513c2fd75ee4dce2d8b4b2423705625a73821",
-      "outputSha256": "7a706f06402b5e4725c4534a739271c9952c89029febf5dd5963939e5e1e14e0",
+      "outputSha256": "93b141e43d14e5cd6abb62bf3e60f5f4b6556b8988a1b7684b78f705b6c02b78",
       "recordCount": 26944
     },
     {
@@ -71,7 +71,7 @@
       "sourcePath": "private.txt",
       "sourceUrl": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt",
       "sourceSha256": "f20b46983ebd1e1db63a4ee8296cfda07dcfb1cedb63517396c385c960fff7ac",
-      "outputSha256": "351eceb43d20469730e9a87cdebbbfc5072a4e9a8d6ebf99dcb425f17234fd95",
+      "outputSha256": "0386760618597385f6a6e47d0b2698b6ba73410aef8c6562e40ec3776f98bc87",
       "recordCount": 132
     },
     {
@@ -81,7 +81,7 @@
       "sourcePath": "geosite-github.srs",
       "sourceUrl": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-github.srs",
       "sourceSha256": "ed1f4ab72e375af86630d9797bcc533ac0026435da8649a888fd2eaf54d58886",
-      "outputSha256": "c6001939eb0e3fe1d396908b2db77a26f1293d71b16990ead96e5412cb70c5d3",
+      "outputSha256": "f42990030c4709dc4843f695713b1923fcb15b94353342c7d5a42882cd5f4af7",
       "recordCount": 64
     },
     {
@@ -91,7 +91,7 @@
       "sourcePath": "geosite-apple.srs",
       "sourceUrl": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-apple.srs",
       "sourceSha256": "db8d8b83d9720cca46bd594f54a7715cb8ecd20ba9c8c4975ba81fe385000e83",
-      "outputSha256": "fccc763dd30d55cb6ece9984ca4c4a4cd3da09d397e34db06b088853da01494d",
+      "outputSha256": "8d42aa13e663afb90d8d20b0eee1b8e7402a0eb013e1ec448b6bf1fbc8bcd5f9",
       "recordCount": 1667
     },
     {
@@ -101,7 +101,7 @@
       "sourcePath": "geosite-icloud.srs",
       "sourceUrl": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-icloud.srs",
       "sourceSha256": "78267d23097475e1c16712d5a24db3a113a0e3aa37e5698b07715dfef4eef553",
-      "outputSha256": "0e84476642d740ec2d96139da48fa23fcf8e1365f87d6c998cbd2168c03a502b",
+      "outputSha256": "7b6552e5cbc9b6ce142dbce1901f0fc192b45daf2a44f6061a7ad39842dd752f",
       "recordCount": 53
     },
     {
@@ -111,7 +111,7 @@
       "sourcePath": "geosite-microsoft.srs",
       "sourceUrl": "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-microsoft.srs",
       "sourceSha256": "cae8a59a63d23e021df880b38041653a009c35ac2ad7be94e41f3921b3bb4eed",
-      "outputSha256": "1b85b464ce1dc9a8800b37bbd467d3915339247675e0b061cc339289afe71a04",
+      "outputSha256": "d61528d83dd96444bf44629c4b49e818709bf6277be6c15be1d39739f371c69a",
       "recordCount": 713
     }
   ]
